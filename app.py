@@ -95,6 +95,14 @@ if "symptom_input_text" not in st.session_state:
     st.session_state["symptom_input_text"] = ""
 if "nlp_input_version" not in st.session_state:
     st.session_state["nlp_input_version"] = 0
+if "last_processed_doc_id" not in st.session_state:
+    st.session_state["last_processed_doc_id"] = None
+if "last_extracted_doc_name" not in st.session_state:
+    st.session_state["last_extracted_doc_name"] = None
+if "last_processed_audio_id" not in st.session_state:
+    st.session_state["last_processed_audio_id"] = None
+if "last_transcribed_text" not in st.session_state:
+    st.session_state["last_transcribed_text"] = None
 
 # Two-phase account deletion flow: False = idle, True = awaiting confirmation
 if "delete_account_pending" not in st.session_state:
@@ -759,6 +767,11 @@ with st.sidebar:
         logout(user["id"])
         st.session_state["user"] = None
         st.session_state["current_diagnosis"] = None
+        st.session_state["symptom_input_text"] = ""
+        st.session_state["last_processed_doc_id"] = None
+        st.session_state["last_extracted_doc_name"] = None
+        st.session_state["last_processed_audio_id"] = None
+        st.session_state["last_transcribed_text"] = None
         st.session_state["delete_account_pending"] = False
         st.session_state["auth_mode"] = "signup"
         st.rerun()
@@ -819,6 +832,11 @@ with st.sidebar:
                         st.session_state["current_diagnosis"] = None
                         st.session_state["last_symptom_text"] = ""
                         st.session_state["last_image_used"] = False
+                        st.session_state["symptom_input_text"] = ""
+                        st.session_state["last_processed_doc_id"] = None
+                        st.session_state["last_extracted_doc_name"] = None
+                        st.session_state["last_processed_audio_id"] = None
+                        st.session_state["last_transcribed_text"] = None
                         st.session_state["delete_account_pending"] = False
                         st.session_state["auth_mode"] = "signup"
                         st.rerun()
@@ -911,18 +929,29 @@ with col1:
             st.caption("Click the microphone below to record and transcribe symptoms:")
             audio_value = st.audio_input("Record Symptoms", key="voice_audio_input", label_visibility="collapsed")
             if audio_value is not None:
-                with st.spinner("Transcribing audio..."):
-                    transcribed = transcribe_audio(audio_value.getvalue())
-                if transcribed:
-                    st.success(f'✅ Transcribed: *"{transcribed}"*')
-                    if transcribed not in st.session_state["symptom_input_text"]:
+                audio_id = getattr(audio_value, "file_id", f"{len(audio_value.getvalue())}")
+                if st.session_state.get("last_processed_audio_id") != audio_id:
+                    with st.spinner("Transcribing audio..."):
+                        transcribed = transcribe_audio(audio_value.getvalue())
+                    st.session_state["last_processed_audio_id"] = audio_id
+                    if transcribed and transcribed.strip():
+                        st.session_state["last_transcribed_text"] = transcribed.strip()
                         if st.session_state["symptom_input_text"].strip():
                             st.session_state["symptom_input_text"] += " " + transcribed.strip()
                         else:
                             st.session_state["symptom_input_text"] = transcribed.strip()
+                        st.session_state["nlp_input_version"] += 1
                         st.rerun()
-                else:
+                    else:
+                        st.session_state["last_transcribed_text"] = None
+
+                if st.session_state.get("last_transcribed_text"):
+                    st.success(f'✅ Transcribed: *"{st.session_state["last_transcribed_text"]}"*')
+                elif st.session_state.get("last_processed_audio_id") == audio_id and not st.session_state.get("last_transcribed_text"):
                     st.warning("Could not transcribe speech. Please speak clearly into your microphone.")
+            else:
+                st.session_state["last_processed_audio_id"] = None
+                st.session_state["last_transcribed_text"] = None
 
     with tb_col3:
         with st.popover("➕", help="Attach Medical Records (.txt, .csv, .pdf, .docx)"):
@@ -935,21 +964,33 @@ with col1:
                 label_visibility="collapsed"
             )
             if uploaded_doc is not None:
-                try:
-                    with st.spinner("Extracting clinical text..."):
-                        extracted = extract_text_from_file(uploaded_doc.getvalue(), uploaded_doc.name)
-                    if extracted.strip():
-                        st.success(f"✅ Extracted text from {uploaded_doc.name}")
-                        if extracted.strip() not in st.session_state["symptom_input_text"]:
+                doc_id = getattr(uploaded_doc, "file_id", f"{uploaded_doc.name}_{uploaded_doc.size}")
+                if st.session_state.get("last_processed_doc_id") != doc_id:
+                    try:
+                        with st.spinner("Extracting clinical text..."):
+                            extracted = extract_text_from_file(uploaded_doc.getvalue(), uploaded_doc.name)
+                        st.session_state["last_processed_doc_id"] = doc_id
+                        if extracted and extracted.strip():
+                            st.session_state["last_extracted_doc_name"] = uploaded_doc.name
                             if st.session_state["symptom_input_text"].strip():
                                 st.session_state["symptom_input_text"] += "\n\n" + extracted.strip()
                             else:
                                 st.session_state["symptom_input_text"] = extracted.strip()
+                            st.session_state["nlp_input_version"] += 1
                             st.rerun()
-                    else:
-                        st.warning("No readable symptom text found in file.")
-                except Exception as e:
-                    st.error(f"Error parsing file: {e}")
+                        else:
+                            st.session_state["last_extracted_doc_name"] = None
+                            st.warning("No readable symptom text found in file.")
+                    except Exception as e:
+                        st.session_state["last_processed_doc_id"] = doc_id
+                        st.session_state["last_extracted_doc_name"] = None
+                        st.error(f"Error parsing file: {e}")
+                else:
+                    if st.session_state.get("last_extracted_doc_name") == uploaded_doc.name:
+                        st.success(f"✅ Extracted text from {uploaded_doc.name}")
+            else:
+                st.session_state["last_processed_doc_id"] = None
+                st.session_state["last_extracted_doc_name"] = None
 
     # Main text input area.
     # Key includes a version counter — incrementing the counter on Clear creates a brand-new
