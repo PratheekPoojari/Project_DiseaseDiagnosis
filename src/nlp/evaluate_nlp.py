@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from torch.utils.data import DataLoader, Dataset
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from transformers import AutoConfig, AutoTokenizer, AutoModelForSequenceClassification
 from sklearn.metrics import classification_report, confusion_matrix
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -74,7 +74,7 @@ def main():
     class_names = [idx_to_label[i] for i in range(len(label_map))]
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=len(label_map))
+    model = AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(model_name, num_labels=len(label_map)))
     model.load_state_dict(checkpoint['model_state_dict'])
     model = model.to(device)
     model.eval()

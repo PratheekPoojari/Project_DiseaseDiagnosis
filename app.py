@@ -250,7 +250,7 @@ if st.session_state["user"] is None:
         with st.form("login_form"):
             username_in = st.text_input("Username")
             password_in = st.text_input("Password", type="password")
-            submitted = st.form_submit_button("Log In", use_container_width=True, type="primary")
+            submitted = st.form_submit_button("Log In", width="stretch", type="primary")
 
         if submitted:
             if not username_in or not password_in:
@@ -489,7 +489,7 @@ if st.session_state["user"] is None:
         su_submitted = st.button(
             "Create Account",
             icon=":material/person_add:",
-            use_container_width=True,
+            width="stretch",
             type="primary",
             key="signup_btn",
         )
@@ -608,7 +608,7 @@ if st.session_state.get("phone_verify_pending") and st.session_state.get("user")
         if _attempts > 0:
             st.caption(f"⚠️ {_remaining_attempts} of {_OTP_MAX_ATTEMPTS} OTP sends remaining this hour.")
 
-        if st.button("Send SMS OTP", icon=":material/sms:", use_container_width=True, type="primary", disabled=_rate_limited):
+        if st.button("Send SMS OTP", icon=":material/sms:", width="stretch", type="primary", disabled=_rate_limited):
             with st.spinner("Dispatching SMS OTP..."):
                 res = send_verification_otp(_phone_for_display, channel="sms")
 
@@ -654,7 +654,7 @@ if st.session_state.get("phone_verify_pending") and st.session_state.get("user")
 
     action_c1, action_c2 = st.columns([1, 1])
     with action_c1:
-        if st.button("Verify OTP & Activate SMS", icon=":material/verified:", type="primary", use_container_width=True, key="verify_otp_submit_btn"):
+        if st.button("Verify OTP & Activate SMS", icon=":material/verified:", type="primary", width="stretch", key="verify_otp_submit_btn"):
             if not otp_in.strip():
                 st.error("Please enter the 6-digit code.")
             elif not _otp_sent:
@@ -676,7 +676,7 @@ if st.session_state.get("phone_verify_pending") and st.session_state.get("user")
                     st.error(f"❌ {verify_res['message']}")
 
     with action_c2:
-        if st.button("Continue to App (Skip Verification)", icon=":material/arrow_forward:", use_container_width=True, key="post_signup_continue"):
+        if st.button("Continue to App (Skip Verification)", icon=":material/arrow_forward:", width="stretch", key="post_signup_continue"):
             st.session_state["phone_verify_pending"]   = False
             st.session_state["phone_verify_code"]      = None
             st.session_state["phone_verify_message"]   = ""
@@ -726,7 +726,7 @@ with st.sidebar:
     # Manual notification testing
     st.markdown("**Outbound Channel Test**")
     st.caption("Verify your Email & SMS delivery instantly:")
-    if st.button("Test Notifications Now", icon=":material/notifications_active:", use_container_width=True, key="sb_test_notif"):
+    if st.button("Test Notifications Now", icon=":material/notifications_active:", width="stretch", key="sb_test_notif"):
         with st.spinner("Testing channels..."):
             # Pass the current diagnosis if one exists; otherwise None → neutral delivery test
             cond = None
@@ -754,7 +754,7 @@ with st.sidebar:
 
     # Clear diagnosis button
     if st.session_state["current_diagnosis"] is not None:
-        if st.button("Clear Current Results", icon=":material/restart_alt:", use_container_width=True):
+        if st.button("Clear Current Results", icon=":material/restart_alt:", width="stretch"):
             st.session_state["current_diagnosis"] = None
             st.session_state["last_symptom_text"] = ""
             st.session_state["last_image_used"] = False
@@ -763,7 +763,7 @@ with st.sidebar:
     st.divider()
 
     # Logout
-    if st.button("Logout", icon=":material/logout:", use_container_width=True):
+    if st.button("Logout", icon=":material/logout:", width="stretch"):
         logout(user["id"])
         st.session_state["user"] = None
         st.session_state["current_diagnosis"] = None
@@ -784,7 +784,7 @@ with st.sidebar:
         if st.button(
             "Delete Account",
             icon=":material/delete_forever:",
-            use_container_width=True,
+            width="stretch",
             type="secondary",
             key="sb_delete_account_trigger",
             help="Permanently delete your account and all associated data."
@@ -819,7 +819,7 @@ with st.sidebar:
         with col_confirm:
             if st.button(
                 "Confirm",
-                use_container_width=True,
+                width="stretch",
                 type="primary",
                 key="sb_delete_confirm_btn",
             ):
@@ -847,7 +847,7 @@ with st.sidebar:
         with col_cancel:
             if st.button(
                 "Cancel",
-                use_container_width=True,
+                width="stretch",
                 key="sb_delete_cancel_btn",
             ):
                 st.session_state["delete_account_pending"] = False
@@ -900,10 +900,10 @@ if history:
             }
             for i, h in enumerate(reversed(history))
         ])
-        st.line_chart(history_df, x="Session", y="Confidence (%)", use_container_width=True)
+        st.line_chart(history_df, x="Session", y="Confidence (%)", width="stretch")
 
         # History table
-        st.dataframe(history_df, use_container_width=True, hide_index=True)
+        st.dataframe(history_df, width="stretch", hide_index=True)
 
     st.divider()
 
@@ -1014,7 +1014,7 @@ with col1:
         st.caption(f":material/description: {word_count} words entered | Clinical NLP ready")
     with meta_c2:
         if symptom_text.strip():
-            if st.button("Clear", icon=":material/delete:", key="clear_symptom_btn", use_container_width=True):
+            if st.button("Clear", icon=":material/delete:", key="clear_symptom_btn", width="stretch"):
                 st.session_state["symptom_input_text"] = ""
                 st.session_state["nlp_input_version"] += 1  # new key → new widget → value="" honoured
                 st.rerun()
@@ -1048,7 +1048,7 @@ with col2:
         st.image(
             uploaded_image,
             caption="Lesion photograph ready for ConvNeXt-Base neural analysis",
-            use_container_width=True
+            width="stretch"
         )
 
 
@@ -1088,7 +1088,7 @@ with center_col:
     run_clicked = st.button(
         "Run Multimodal Diagnosis",
         icon=":material/medical_services:",
-        use_container_width=True,
+        width="stretch",
         type="primary"
     )
 
@@ -1231,7 +1231,7 @@ if diagnosis is not None:
                 "Probability (%)": [v * 100 for v in probs.values()]
             }).sort_values(by="Probability (%)", ascending=False)
             st.bar_chart(df_probs, x="Condition", y="Probability (%)")
-            st.dataframe(df_probs, use_container_width=True, hide_index=True)
+            st.dataframe(df_probs, width="stretch", hide_index=True)
 
         # --- Notification confirmation ---
         if st.session_state["demo_mode"]:
@@ -1245,7 +1245,7 @@ if diagnosis is not None:
             f"via **Email** and **SMS** to **{user['email']}** and **{user['phone']}**."
         )
 
-        if st.button("Send Test Follow-Up Now (Email & SMS)", icon=":material/send:", use_container_width=True, key="res_test_notif"):
+        if st.button("Send Test Follow-Up Now (Email & SMS)", icon=":material/send:", width="stretch", key="res_test_notif"):
             with st.spinner("Dispatching live notifications..."):
                 test_res = trigger_immediate_test_notification(
                     user_name=user["full_name"],
@@ -1283,7 +1283,7 @@ if diagnosis is not None:
                 data=export_txt(diagnosis, saved_symptom),
                 file_name=f"{fname_base}.txt",
                 mime="text/plain",
-                use_container_width=True,
+                width="stretch",
             )
         with dl_col2:
             st.download_button(
@@ -1292,7 +1292,7 @@ if diagnosis is not None:
                 data=export_csv(diagnosis, saved_symptom),
                 file_name=f"{fname_base}.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
             )
         with dl_col3:
             st.download_button(
@@ -1301,7 +1301,7 @@ if diagnosis is not None:
                 data=export_pdf(diagnosis, saved_symptom),
                 file_name=f"{fname_base}.pdf",
                 mime="application/pdf",
-                use_container_width=True,
+                width="stretch",
             )
         with dl_col4:
             st.download_button(
@@ -1310,5 +1310,5 @@ if diagnosis is not None:
                 data=export_docx(diagnosis, saved_symptom),
                 file_name=f"{fname_base}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                use_container_width=True,
+                width="stretch",
             )

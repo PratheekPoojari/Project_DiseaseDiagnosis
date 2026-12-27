@@ -9,7 +9,7 @@ import os
 import sys
 import torch
 import torch.nn.functional as F
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from transformers import AutoConfig, AutoTokenizer, AutoModelForSequenceClassification
 
 MODEL_PATH = "models/nlp/bio_clinical_bert_frozen.pth"
 CONFIDENCE_THRESHOLD = 0.40
@@ -50,10 +50,10 @@ def load_model():
     # Initialize tokenizer and architecture (try local cache first for offline resilience)
     try:
         tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
-        model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=len(label_map), local_files_only=True)
+        model = AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(model_name, num_labels=len(label_map), local_files_only=True))
     except Exception:
         tokenizer = AutoTokenizer.from_pretrained(model_name)
-        model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=len(label_map))
+        model = AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(model_name, num_labels=len(label_map)))
     
     # Load weights and set to eval mode
     model.load_state_dict(checkpoint['model_state_dict'])

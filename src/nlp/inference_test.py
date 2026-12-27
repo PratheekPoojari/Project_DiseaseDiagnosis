@@ -17,7 +17,7 @@ Usage:
 
 import sys
 import torch
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from transformers import AutoConfig, AutoTokenizer, AutoModelForSequenceClassification
 
 CHECKPOINT_PATH = "bio_clinical_bert_frozen.pth"
 
@@ -64,9 +64,9 @@ def load_model(checkpoint_path):
     idx_to_label = {v: k for k, v in label_map.items()}
 
     tokenizer = AutoTokenizer.from_pretrained(checkpoint["model_name"])
-    model = AutoModelForSequenceClassification.from_pretrained(
+    model = AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(
         checkpoint["model_name"], num_labels=len(label_map)
-    )
+    ))
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
 

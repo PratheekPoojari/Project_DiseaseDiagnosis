@@ -7,7 +7,7 @@ Why we need it: Allows users to upload their symptom notes in whatever format th
 """
 
 import pandas as pd
-import PyPDF2
+import pypdf
 import docx
 import io
 
@@ -36,7 +36,7 @@ def extract_text_from_file(file_bytes: bytes, file_name: str) -> str:
 
 def _extract_from_pdf(file_bytes: bytes) -> str:
     """Reads all pages of a PDF and concatenates the text."""
-    reader = PyPDF2.PdfReader(io.BytesIO(file_bytes))
+    reader = pypdf.PdfReader(io.BytesIO(file_bytes))
     text = []
     for page in reader.pages:
         page_text = page.extract_text()
